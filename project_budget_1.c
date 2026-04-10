@@ -8,8 +8,8 @@ int  cost[MAX], profit[MAX];
 int  n, budget;
 
 void fractional_knapsack() {
-    char  fname[MAX][30];
-    int   fcost[MAX], fprofit[MAX];
+    char   fname[MAX][30];
+    int    fcost[MAX], fprofit[MAX];
     double ratio[MAX];
 
     for (int i = 0; i < n; i++) {
@@ -19,6 +19,7 @@ void fractional_knapsack() {
         ratio[i]   = (double)profit[i] / cost[i];
     }
 
+    /* Bubble sort by ratio descending */
     for (int i = 0; i < n - 1; i++) {
         for (int j = 0; j < n - i - 1; j++) {
             if (ratio[j] < ratio[j + 1]) {
@@ -31,25 +32,39 @@ void fractional_knapsack() {
         }
     }
 
-    int remaining = budget, total_cost = 0, total_profit = 0;
+    double remaining = budget;
+    double total_profit = 0;
+    int    total_cost   = 0;
 
     printf("\n--- Fractional Knapsack (Greedy) ---\n");
-    printf("%-20s %8s %8s %8s\n", "Project", "Cost", "Profit", "Status");
-    printf("----------------------------------------------------\n");
+    printf("%-20s %8s %8s %10s %10s\n", "Project", "Cost", "Profit", "Fraction", "Earned");
+    printf("----------------------------------------------------------\n");
 
     for (int i = 0; i < n; i++) {
         if (fcost[i] <= remaining) {
             remaining    -= fcost[i];
             total_cost   += fcost[i];
             total_profit += fprofit[i];
-            printf("%-20s %8d %8d   <- SELECTED\n", fname[i], fcost[i], fprofit[i]);
-        } else {
-            printf("%-20s %8d %8d   (skipped)\n", fname[i], fcost[i], fprofit[i]);
+            printf("%-20s %8d %8d %9.2f%% %10.2f  <- FULL\n",
+                   fname[i], fcost[i], fprofit[i], 100.0, (double)fprofit[i]);
+        } 
+        else if (remaining > 0) {
+            double fraction      = remaining / fcost[i];
+            double earned_profit = fraction * fprofit[i];
+            total_cost          += (int)remaining;
+            total_profit        += earned_profit;
+            printf("%-20s %8d %8d %9.2f%% %10.2f  <- PARTIAL\n",
+                   fname[i], fcost[i], fprofit[i], fraction * 100, earned_profit);
+            remaining = 0;
+        } 
+        else {
+            printf("%-20s %8d %8d %9.2f%% %10.2f  (skipped)\n",
+                   fname[i], fcost[i], fprofit[i], 0.0, 0.0);
         }
     }
 
-    printf("----------------------------------------------------\n");
-    printf("%-20s %8d %8d\n", "TOTAL", total_cost, total_profit);
+    printf("----------------------------------------------------------\n");
+    printf("%-20s %8d %28.2f\n", "TOTAL", total_cost, total_profit);
 }
 
 void knapsack_01() {
